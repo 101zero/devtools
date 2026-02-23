@@ -13,7 +13,13 @@ class InitOFTFA implements INewOperation {
     reqArgs = ['move_deploy_script', 'oapp_config']
 
     async impl(args: any): Promise<void> {
+        const baseDir = path.resolve(args.rootDir)
         const fullPathOFTConfig = path.resolve(path.join(args.rootDir, args.move_deploy_script))
+
+        if (!fullPathOFTConfig.startsWith(baseDir + path.sep)) {
+            throw new Error(`Invalid path: deploy script path escapes the root directory`)
+        }
+
         const oftMetadata = (await importDefault(fullPathOFTConfig)) as OFTFaInitParams
 
         if (!oftMetadata) {

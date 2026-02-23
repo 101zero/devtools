@@ -1,6 +1,7 @@
 import { INewOperation, Operation } from './types/NewOperation'
 import { ArgumentParser } from 'argparse'
 import { initOperation } from './operations/init'
+import nodePath from 'path'
 
 class AptosEVMCLI {
     parser: ArgumentParser
@@ -32,7 +33,11 @@ class AptosEVMCLI {
     }
 
     async extendOperationFromPath(path: string) {
-        const operation = await import(path)
+        const resolvedPath = nodePath.resolve(path)
+        if (!nodePath.isAbsolute(resolvedPath) || resolvedPath.includes('..')) {
+            throw new Error(`Invalid operation path: path must be absolute and not contain traversal sequences`)
+        }
+        const operation = await import(resolvedPath)
         const NewOperation = operation.NewOperation
         await this.extendOperation(NewOperation)
     }

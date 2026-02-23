@@ -46,9 +46,15 @@ class EVMTransactionParserOperation implements INewOperation {
         const srcEid = args.src_eid
         const dstEid = args.dst_eid
 
+        const baseDir = path.resolve(args.rootDir, 'transactions')
         const transactionFile = path.resolve(
             path.join(args.rootDir, 'transactions', oappConfig, executionMode, `${transactionId}.json`)
         )
+
+        if (!transactionFile.startsWith(baseDir + path.sep)) {
+            throw new Error(`Invalid path: resolved path escapes the transactions directory`)
+        }
+
         const transactionFileContent = fs.readFileSync(transactionFile, 'utf8')
         const transactionFileJson: TxReceiptJson = JSON.parse(transactionFileContent)
         console.log(`Parsing transactions file ${transactionFile} \nWith srcEid ${srcEid} and dstEid ${dstEid}`)
